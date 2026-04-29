@@ -1,18 +1,23 @@
-export const imgurl = import.meta.env.BASE_URL;
-export function callApi(reqMethod, apiUrl, jsonData, formData, responseHandler, jwtToken = "")
-{
-    const headers = {};
-    if (jsonData) headers["Content-Type"] = "application/json";
-    if (jwtToken) headers["Authorization"] = `Bearer ${jwtToken}`;
+import axios from "axios";
 
-    const options = {
-        method: reqMethod, 
-        headers: headers, 
-        body: jsonData ? JSON.stringify(jsonData) : formData ? formData : undefined
-    };
+export const imgurl = "/";
 
-    fetch(apiUrl, options)
-        .then((res) => res.json())
-        .then((data) => responseHandler(data))
-        .catch((err) => alert(err));
+export function callApi(method, url, data, responseHandler) {
+  axios({
+    method: method,
+    url: "http://127.0.0.1:8000" + url,
+    data: data,
+  })
+    .then((res) => {
+      responseHandler(res.data);
+    })
+    .catch((err) => {
+      console.log("API Error:", err);
+
+      if (err.response && err.response.data && err.response.data.detail) {
+        alert(err.response.data.detail);
+      } else {
+        alert("Backend not running or server error");
+      }
+    });
 }
